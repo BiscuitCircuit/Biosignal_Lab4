@@ -1,6 +1,7 @@
 %% makeReportTablePDF.m - E51 Lab 4 report tables as PDF / PNG
 % Reads lab4_summary.csv and lab4_stats.csv (made by labAnalysis.m) and
 % draws two report-ready tables:
+%   (no caption on top - add 'Table 1/2' captions in your report)
 %   Table 1: mean ± SD band power and ratios for each activity and channel
 %   Table 2: ANOVA p-values (* p<0.05, ** significant after Bonferroni, bold)
 % HOW TO USE: run labAnalysis.m first, put this script in the same folder,
@@ -46,11 +47,8 @@ hdr1 = ["Activity", "Channel", "Delta (%)", "Theta (%)", "Alpha (%)", "Beta (%)"
 acts_in_order = unique(act, 'stable');
 shade1 = find(ismember(act, acts_in_order(2:2:end)))';
 
-n_per = max(S.GroupCount);
 f1 = drawTableFigure(hdr1, C1, [1.5 0.8 1.1 1 1 1.1 1.1 1.1 1.1], 10, ...
     false(size(C1)), shade1, ...
-    sprintf(['Table 1. Relative EEG band power (%% of 0.5–30 Hz total) and ' ...
-    'band ratios, mean ± SD (n = %d trials per condition)'], n_per), ...
     ['Bands: \delta 0.5–4, \theta 4–8, \alpha 8–12, \beta 12–30 Hz. Welch PSD ' ...
     '(2-s Hann windows, 50% overlap), artifact windows removed. ' ...
     'Ratios computed per trial, then averaged.']);
@@ -93,7 +91,6 @@ if height(P) > 0
 
     f2 = drawTableFigure(["Measure", lead_order], C2, [1 1 1 1 1], 6.5, ...
         bold, [], ...
-        'Table 2. One-way ANOVA p-values between activities', ...
         sprintf('* p < 0.05;   ** p < %.4f (Bonferroni-corrected for %d tests, shown in bold)', ...
         thr, n_tests));
 
@@ -107,18 +104,18 @@ fprintf('Saved Lab4_Tables.pdf and PNGs in %s\n', data_dir);
 
 
 %% ================= helper: draw a table as a figure =================
-function fig = drawTableFigure(hdr, C, colW, width_in, bold, shadeRows, ttl, note)
+function fig = drawTableFigure(hdr, C, colW, width_in, bold, shadeRows, note)
 % hdr: 1 x nC header strings (TeX allowed, e.g. \alpha)
 % C:   nR x nC cell text;  colW: relative column widths
 % bold: nR x nC logical;  shadeRows: data rows to shade grey
     nR = size(C, 1) + 1;              % + header row
     nC = numel(hdr);
     row_h  = 0.28;                    % inches per row
-    height_in = nR * row_h + 0.9;     % room for title and note
+    height_in = nR * row_h + 0.5;     % room for the note below
 
     fig = figure('Color', 'w', 'Units', 'inches', ...
                  'Position', [1 1 width_in height_in]);
-    top = 1 - 0.45 / height_in;
+    top = 1 - 0.05 / height_in;      % no title, so almost no top margin
     bot = 0.45 / height_in;
     ax = axes(fig, 'Position', [0.02 bot 0.96 top - bot]);
     axis(ax, [0 1 0 nR]);
@@ -157,9 +154,7 @@ function fig = drawTableFigure(hdr, C, colW, width_in, bold, shadeRows, ttl, not
         end
     end
 
-    % title above, note below
-    text(ax, 0, -0.75, ttl, 'FontWeight', 'bold', 'FontSize', 10, ...
-        'Interpreter', 'none', 'VerticalAlignment', 'middle');
+    % note below (no title on top - write the caption in your report)
     text(ax, 0, nR + 0.7, note, 'FontSize', 7.5, 'Interpreter', 'tex', ...
         'VerticalAlignment', 'middle');
 end
