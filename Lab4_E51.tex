@@ -1,0 +1,130 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[fleqn]{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage[parfill]{parskip}
+\usepackage{mathpazo}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\graphicspath{{./}{images/}}
+
+\titleformat{\section}[block]{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}[block]{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\renewcommand{\thesection}{}
+\renewcommand{\thesubsection}{}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=cyan,pdftitle={Engr51 Lab 4},pdfauthor={Huyen, Sai, Christine}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Huyen, Sai, Christine}
+\chead{Engr51 Lab 4}
+\rhead{Fall 2026}
+\rfoot{Page \thepage}
+\setlength{\headheight}{23pt}
+
+\lstset{language=Matlab,basicstyle=\ttfamily\footnotesize,commentstyle=\color{gray},keywordstyle=\color{blue!70!black},breaklines=true,frame=single,columns=fullflexible,showstringspaces=false,upquote=true}
+
+\setlength{\textfloatsep}{8pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\begin{document}
+
+\section{Lab 4: What Are You Thinking About?}
+
+\subsection{Data}
+We recorded the four EEG channels of the Muse 2 headband (TP9, AF7, AF8, TP10) at $F_s=256$ Hz. One of us did two activities three times each, about $55$ s per recording: resting with the eyes closed, and watching a video with the eyes open.
+
+\subsection{Method}
+The analysis is in \texttt{labAnalysis.m}. We dropped the first $5$ s of each recording and used $2$ s Hann windows with $50\%$ overlap ($49$ windows, $0.5$ Hz resolution). To remove eye blinks, we dropped every window whose peak-to-peak amplitude, measured after a $0.5$ to $30$ Hz band-pass filter, was more than three times the median for that channel. We then averaged the periodograms $S_i(f)$ of the $K$ windows that were left, which is Welch's method:
+$$S(f)=\frac{1}{K}\sum_{i=1}^{K}S_i(f).$$
+We used the band edges of the handout: delta $0.5$ to $4$ Hz, theta $4$ to $8$ Hz, alpha $8$ to $12$ Hz, beta $12$ to $30$ Hz. The normalized power of a band $[f_1,f_2]$ is its power divided by the total power, both from \texttt{bandpower}:
+$$P_{\text{band}}=\frac{\displaystyle\int_{f_1}^{f_2}S(f)\,df}{\displaystyle\int_{0.5}^{30}S(f)\,df}.$$
+The four bands add up to slightly more than $100\%$ because the frequency at each shared band edge is counted in both bands. For each channel and each measure we compared the two activities with a one-way ANOVA (\texttt{anova1}). That is $28$ tests, so we also report the Bonferroni level $0.05/28=0.0018$.
+
+\subsection{Results}
+Table~\ref{tab:1} gives the normalized band powers and the ratios, Table~\ref{tab:2} the $p$-values, and Figures~\ref{fig:1} and \ref{fig:2} the band powers and the average normalized PSD.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llccccccc}
+\toprule
+Activity & Channel & Delta (\%) & Theta (\%) & Alpha (\%) & Beta (\%) & $\theta/\delta$ & $\alpha/\delta$ & $\alpha/\theta$ \\
+\midrule
+Eyes closed & TP9 & $23.1\pm7.3$ & $14.3\pm0.7$ & $42.3\pm6.1$ & $23.3\pm1.3$ & $0.66\pm0.19$ & $1.99\pm0.76$ & $2.97\pm0.40$ \\
+ & AF7 & $40.7\pm5.7$ & $17.5\pm0.9$ & $12.5\pm0.9$ & $31.9\pm4.3$ & $0.44\pm0.09$ & $0.31\pm0.07$ & $0.72\pm0.04$ \\
+ & AF8 & $44.9\pm1.6$ & $24.1\pm1.0$ & $17.0\pm2.4$ & $17.6\pm1.7$ & $0.54\pm0.04$ & $0.38\pm0.06$ & $0.70\pm0.09$ \\
+ & TP10 & $22.1\pm5.7$ & $12.9\pm1.4$ & $48.0\pm5.3$ & $19.5\pm1.9$ & $0.62\pm0.20$ & $2.30\pm0.72$ & $3.74\pm0.32$ \\
+\addlinespace
+Eyes open & TP9 & $63.9\pm3.6$ & $14.5\pm1.4$ & $11.2\pm3.0$ & $12.5\pm1.9$ & $0.23\pm0.01$ & $0.18\pm0.06$ & $0.79\pm0.27$ \\
+ & AF7 & $65.9\pm27.9$ & $6.1\pm2.5$ & $2.8\pm2.7$ & $26.3\pm23.8$ & $0.12\pm0.11$ & $0.07\pm0.09$ & $0.39\pm0.24$ \\
+ & AF8 & $61.2\pm13.4$ & $10.2\pm2.9$ & $5.1\pm0.1$ & $25.1\pm13.2$ & $0.17\pm0.07$ & $0.09\pm0.02$ & $0.54\pm0.19$ \\
+ & TP10 & $70.6\pm6.3$ & $12.8\pm2.6$ & $8.7\pm3.8$ & $9.8\pm1.1$ & $0.18\pm0.05$ & $0.13\pm0.07$ & $0.68\pm0.24$ \\
+\bottomrule
+\end{tabular}
+\caption{Normalized band power and band ratios, mean $\pm$ standard deviation over three repetitions.}
+\label{tab:1}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Measure & TP9 & AF7 & AF8 & TP10 \\
+\midrule
+Delta & \textbf{0.0010} & 0.2001 & 0.1038 & \textbf{0.0006} \\
+Theta & 0.8071 & 0.0019 & \textbf{0.0013} & 0.9972 \\
+Alpha & \textbf{0.0013} & 0.0039 & \textbf{0.0010} & \textbf{0.0005} \\
+Beta & \textbf{0.0013} & 0.7080 & 0.3852 & \textbf{0.0017} \\
+$\theta/\delta$ & 0.0180 & 0.0194 & \textbf{0.0017} & 0.0226 \\
+$\alpha/\delta$ & 0.0144 & 0.0191 & \textbf{0.0014} & 0.0065 \\
+$\alpha/\theta$ & \textbf{0.0015} & 0.0834 & 0.2519 & \textbf{0.0002} \\
+\bottomrule
+\end{tabular}
+\caption{$p$-values, eyes closed against eyes open. Bold is below the Bonferroni level $0.0018$.}
+\label{tab:2}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig1_bandpower.png}
+\caption{Mean normalized band power. In the legend \texttt{rest} is eyes closed and \texttt{eyesopen} is watching a video. Error bars are one standard deviation.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig2_psd.png}
+\caption{Average normalized PSD. The dashed lines are the band edges.}
+\label{fig:2}
+\end{figure}
+
+\subsection{Discussion}
+There are noticeable differences between the two activities. At TP9 and TP10, alpha goes from about $10\%$ with the eyes open to $42\%$ and $48\%$ with the eyes closed, and Figure~\ref{fig:2} shows a clear peak near $10$ Hz. This agrees with the handout, where alpha goes with relaxation and quiet waking states. Delta goes the other way, from $64\%$ and $71\%$ down to about $22\%$, so $\alpha/\delta$ rises from below $0.2$ to about $2$.
+
+We do not think the large delta with the eyes open is real delta activity, which the handout ties to deep sleep. Eye blinks are a common artifact in EEG data and they are slow, so they add power at low frequency, and our rule dropped only a few windows. Because the powers are normalized, a large delta also lowers every other band. This is probably why beta at TP9 and TP10 is smaller while watching the video, although beta is the band of active thinking.
+
+The channels are different. The alpha change is strong at TP9 and TP10 and much weaker at AF7 and AF8, which have no clear peak at $10$ Hz. The forehead channels also repeat poorly with the eyes open: at AF7 delta is $65.9\pm27.9\%$ and beta is $26.3\pm23.8\%$. In Figure~\ref{fig:2} they have narrow peaks near $21$ and $24$ Hz, inside the beta band. The $21$ Hz peak is at AF7 with the eyes closed too, so we take these for non-physiological artifacts. In one eyes-open recording the AF7 signal was also about $1100\ \mu$V peak to peak, while EEG signals are about $100\ \mu$V, which suggests poor contact.
+
+The differences are statistically significant for most measures: $20$ of the $28$ tests have $p<0.05$ and $12$ are below the Bonferroni level (Table~\ref{tab:2}). Alpha is the most reliable, with $p<0.005$ at all four channels. Delta and beta are significant only at TP9 and TP10. We only have three repetitions of each activity, all from one person, so more data would be needed to say this holds in general. A second member recorded one eyes-closed file and two files while solving a Rubik's cube, too few for statistics, but alpha at TP9 and TP10 was again larger with the eyes closed (about $20\%$ against $8\%$).
+
+\subsection{Conclusion}
+With the eyes closed, the normalized alpha power at TP9 and TP10 was about four to five times larger than while watching a video, and the difference is statistically significant. The forehead channels showed a smaller change and were affected by eye blinks and other artifacts, so their delta and beta results are not reliable.
+
+\subsection{Code}
+\lstinputlisting[language=Matlab]{labAnalysis.m}
+
+\end{document}
